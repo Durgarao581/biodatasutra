@@ -58,12 +58,12 @@
   const rule = c => `<div class="rule"><svg width="250" height="16" viewBox="0 0 250 16"><g transform="translate(0 1)">${flo(c).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g><path d="M125 2L131 8L125 14L119 8Z" fill="${c}"/><g transform="translate(180 1)">${flo(c, 1).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g><path d="M74 8H112M138 8H176" stroke="${c}" stroke-width="1"/></svg></div>`;
   const heading = (hs, id, text, v) => {
     const x = `<span>${esc(text)}</span>`;
-    if (hs === 'flourish') return `<h3 class="fl">${flo(v.c3)}${x}${flo(v.c3, 1)}</h3>`;
-    if (hs === 'leaf') return `<h3 class="lf">${lf(v.c3)}${x}${lf(v.c3, 1)}</h3>`;
-    if (hs === 'ribbon') return `<h3 class="rb">${x}</h3>`;
-    if (hs === 'center') return `<h3 class="ct">${x}</h3>`;
-    if (hs === 'icon') return `<h3 class="ic">${ico(id, v.c3)}${x}</h3>`;
-    return `<h3 class="ln">${x}</h3>`;
+    if (hs === 'flourish') return `<div class="h3 fl">${flo(v.c3)}${x}${flo(v.c3, 1)}</div>`;
+    if (hs === 'leaf') return `<div class="h3 lf">${lf(v.c3)}${x}${lf(v.c3, 1)}</div>`;
+    if (hs === 'ribbon') return `<div class="h3 rb">${x}</div>`;
+    if (hs === 'center') return `<div class="h3 ct">${x}</div>`;
+    if (hs === 'icon') return `<div class="h3 ic">${ico(id, v.c3)}${x}</div>`;
+    return `<div class="h3 ln">${x}</div>`;
   };
 
   function sheetHTML(s, data, sampleMode) {
@@ -104,12 +104,12 @@
 
     const inv = invText(s), sym = (SYMBOLS[s.sym] || SYMBOLS.none)(v.c3);
     const hd = (rl = true) => `<div class="hd">${sym ? `<div class="sym">${sym}</div>` : ''}${inv ? `<div class="inv">${esc(inv)}</div>` : ''}
-      <h2 class="ttl">${esc(s.ttl || L('title', lang))}</h2>${rl ? rule(v.c3) : ''}</div>`;
+      <div class="ttl">${esc(s.ttl || L('title', lang))}</div>${rl ? rule(v.c3) : ''}</div>`;
     const photo = s.photo || (sampleMode ? SAMPLE_PHOTO : '');
     const shape = s.shape || t.photo;
     const ph = (extraCls = '') => photo ? `<div class="ph ${shape} ${extraCls}" style="background-image:url('${photo}')"></div>` : '';
     const nmCls = (v.ns || t.nameStyle) === 'script' ? '' : 'serif';
-    const name = data.name ? `<h1 class="nm ${nmCls}">${esc(data.name)}</h1>` : '';
+    const name = data.name ? `<div class="nm ${nmCls}">${esc(data.name)}</div>` : '';
 
     let inner;
     if (t.layout === 'side') {

@@ -174,3 +174,14 @@ details.panel summary .sc{margin:0 8px 0 auto}
 .dl .btn.wa:hover{background:#168044}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px;color:var(--ink);cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--m);flex:none}
+
+/* How-to section */
+.howto{background:#fff}
+.steps{list-style:none;counter-reset:st;padding:0;margin:0 0 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.steps li{counter-increment:st;background:var(--blush);border-radius:var(--r);padding:20px 20px 18px;color:var(--mut)}
+.steps li::before{content:counter(st);display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--m);color:#fff;align-items:center;justify-content:center;font:700 18px Mukta;margin-bottom:10px}
+.steps li b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.inc{font-size:clamp(24px,2.6vw,30px);color:var(--m);margin:0 0 16px}
+.incl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.incl div{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.incl b{display:block;color:var(--ink)}.incl span{color:var(--mut);font-size:16px}
