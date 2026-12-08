@@ -163,9 +163,18 @@
     <div class="meta"><div><b>${esc(t.name)}</b><span>${esc(t.tag)} · ${t.pals.length} colours</span></div>
     <div class="dots">${t.pals.map((p, i) => { const c = p.c1 || t.v.c1; return `<button type="button" class="dot" data-p="${i}" aria-label="${esc(p.n)}" title="${esc(p.n)}" aria-pressed="${i === 0}" style="background:${c}"></button>`; }).join('')}</div></div></div>`).join('');
   const drawCard = c => { const t = T(c.dataset.t); mount(c.querySelector('.scaler'), sheetHTML(Object.assign(blank(), { tpl: t.id, pal: +c.dataset.p }, t.sym ? { sym: t.sym } : {}, t.inv ? { invId: t.inv } : {}), SAMPLE, true)); };
-  function drawShowcase() {
+  /* Gallery cards are drawn only when they scroll near the screen. This keeps the first load light on
+     budget phones, and the fonts of designs nobody looks at are never downloaded. */
+  const lazy = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    lazy.unobserve(e.target); e.target.dataset.drawn = '1'; drawCard(e.target);
+  }), { rootMargin: '400px 0px' }) : null;
+  function drawShowcase(redraw) {
     fanSpec.forEach(([id, lang, inv, sym], i) => mount(fanBoxes[i], sheetHTML(Object.assign(blank(), { tpl: id, lang, invId: inv, sym }), SAMPLE, true)));
-    document.querySelectorAll('#gallery .tcard').forEach(drawCard);
+    document.querySelectorAll('#gallery .tcard').forEach(c => {
+      if (!lazy || c.dataset.drawn) { if (!redraw || c.dataset.drawn || !lazy) { c.dataset.drawn = '1'; drawCard(c); } }
+      else if (!redraw) lazy.observe(c);
+    });
   }
   $('#tags').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
@@ -175,7 +184,7 @@
   $('#gallery').addEventListener('click', e => {
     const card = e.target.closest('.tcard'); if (!card) return;
     const dot = e.target.closest('.dot');
-    if (dot) { card.dataset.p = dot.dataset.p; card.querySelectorAll('.dot').forEach(d => d.setAttribute('aria-pressed', d === dot)); drawCard(card); return; }
+    if (dot) { card.dataset.drawn = '1'; if (lazy) lazy.unobserve(card); card.dataset.p = dot.dataset.p; card.querySelectorAll('.dot').forEach(d => d.setAttribute('aria-pressed', d === dot)); drawCard(card); return; }
     if (!e.target.closest('.pick')) return;
     st.tpl = card.dataset.t; st.pal = +card.dataset.p; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); syncControls(); draw(); save();
     track('select_design', { design: st.tpl, colour: T(st.tpl).pals[st.pal].n, from: 'gallery' });
@@ -428,5 +437,5 @@ ${lay.secs.slice(1).map(tbl).join('')}
 
   /* ---------- start ---------- */
   buildForm(); syncControls(); draw(); drawShowcase();
-  document.fonts.ready.then(() => { draw(); drawShowcase(); });
+  document.fonts.ready.then(() => { draw(); drawShowcase(true); });
 }
