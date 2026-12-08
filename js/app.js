@@ -13,7 +13,7 @@
     if (t.sym || t.inv) { if (st.faith !== false) { st.sym = t.sym || st.sym; if (t.inv) { st.invId = t.inv; st.inv = null; } st.faith = true; } }
     else if (st.faith === true) { st.sym = 'om'; st.invId = 'ganesha'; st.inv = null; st.faith = undefined; }
   }
-  const blank = () => ({ lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', sample: true, data: {} });
+  const blank = () => ({ font: '', lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', sample: true, data: {} });
   let st = blank();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.data) st = Object.assign(blank(), s); } catch (e) {}
   /* Older saves kept extra details as "Label: value" lines: turn them into real custom fields */
@@ -44,6 +44,8 @@
   /* ---------- sheet rendering ---------- */
   function look(s) {
     const t = T(s.tpl), base = Object.assign({}, t.v, t.pals[s.pal] || t.pals[0]), v = Object.assign({}, base);
+    const F = s.font && FONT_STYLES.find(f => f.id === s.font);
+    if (F) { v.fh = F.fh; v.fb = F.fb; v.fn = F.fn; v.ns = F.ns; }
     if (s.accent) { v.c1 = v.c2 = s.accent; ['panel', 'water', 'band'].forEach(k => { if (base[k] && base[k] === base.c1) v[k] = s.accent; }); }
     return [t, v];
   }
@@ -102,7 +104,7 @@
     const photo = s.photo || (sampleMode ? SAMPLE_PHOTO : '');
     const shape = s.shape || t.photo;
     const ph = (extraCls = '') => photo ? `<div class="ph ${shape} ${extraCls}" style="background-image:url('${photo}')"></div>` : '';
-    const nmCls = t.nameStyle === 'script' ? '' : 'serif';
+    const nmCls = (v.ns || t.nameStyle) === 'script' ? '' : 'serif';
     const name = data.name ? `<h1 class="nm ${nmCls}">${esc(data.name)}</h1>` : '';
 
     let inner;
@@ -242,6 +244,8 @@
 
   $('#chips').innerHTML = TEMPLATES.map(t => `<button type="button" class="chip" data-t="${t.id}"><i style="background:linear-gradient(135deg,${t.v.c1} 50%,${t.v.c3} 50%)"></i>${esc(t.name)}</button>`).join('');
   const drawPals = () => { const t = T(st.tpl); $('#pals').innerHTML = t.pals.map((p, i) => `<button type="button" class="chip" data-p="${i}" aria-pressed="${i === st.pal && !st.accent}"><i style="background:${p.c1 || t.v.c1}"></i>${esc(p.n)}</button>`).join(''); };
+  $('#fonts').innerHTML = FONT_STYLES.map(f => `<button type="button" class="chip font" data-font="${f.id}" style="${f.fh ? `font-family:${esc(f.fh)}` : ''}"><span class="aa" style="${f.fn ? `font-family:${esc(f.fn)}` : ''}">Aa</span>${esc(f.name)}</button>`).join('');
+  $('#fonts').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.font = c.dataset.font; syncControls(); draw(); save(); });
   $('#pals').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.pal = +c.dataset.p; st.accent = ''; syncControls(); draw(); save(); });
   $('#lang').innerHTML = Object.entries(LANGS).map(([k, l]) => `<option value="${k}">${esc(l.name)}</option>`).join('');
   $('#invSel').innerHTML = INVOCATIONS.map(i => `<option value="${i.id}">${esc(i.label)}</option>`).join('') + '<option value="custom">My own text</option>';
@@ -251,6 +255,7 @@
     $('#lang').value = st.lang; $('#sym').value = st.sym; $('#shape').value = st.shape;
     $('#accent').value = st.accent || look(Object.assign({}, st, { accent: '' }))[1].c1;
     drawPals();
+    document.querySelectorAll('#fonts .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.font === (st.font || '')));
     $('#invSel').value = st.inv !== null ? 'custom' : st.invId;
     $('#inv').value = invText(st); $('#ttl').value = st.ttl;
     $('#ttl').placeholder = L('title', st.lang);

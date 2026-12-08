@@ -437,6 +437,21 @@
 
   ];
 
+  /* Font styles people can pick instead of a design's own fonts.
+     fh = headings, fb = details, fn = the name, ns = script or serif name size.
+     Telugu, Hindi and Tamil labels keep their own Indic fonts. */
+  window.FONT_STYLES = [
+    { id: '', name: 'Design default' },
+    { id: 'royal', name: 'Royal', fh: "'Cinzel', serif", fb: "'Cormorant Garamond', serif", fn: "'Great Vibes', cursive", ns: 'script' },
+    { id: 'classic', name: 'Classic', fh: "'Playfair Display', serif", fb: "'Lora', serif", fn: "'Playfair Display', serif", ns: 'serif' },
+    { id: 'elegant', name: 'Elegant script', fh: "'Cormorant Garamond', serif", fb: "'Cormorant Garamond', serif", fn: "'Pinyon Script', cursive", ns: 'script' },
+    { id: 'traditional', name: 'Traditional', fh: "'Marcellus', serif", fb: "'EB Garamond', serif", fn: "'Marcellus', serif", ns: 'serif' },
+    { id: 'graceful', name: 'Graceful', fh: "'Playfair Display', serif", fb: "'EB Garamond', serif", fn: "'Alex Brush', cursive", ns: 'script' },
+    { id: 'modern', name: 'Modern', fh: "'Montserrat', sans-serif", fb: "'Montserrat', sans-serif", fn: "'Montserrat', sans-serif", ns: 'serif' },
+    { id: 'soft', name: 'Soft modern', fh: "'Poppins', sans-serif", fb: "'Poppins', sans-serif", fn: "'Great Vibes', cursive", ns: 'script' },
+    { id: 'deco', name: 'Art Deco', fh: "'Poiret One', serif", fb: "'EB Garamond', serif", fn: "'Cinzel Decorative', serif", ns: 'serif' }
+  ];
+
   /* placeholder portrait for sample previews only */
   window.SAMPLE_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe3d6"/><stop offset="1" stop-color="#d9c4ad"/></linearGradient></defs><rect width="300" height="380" fill="url(#a)"/><circle cx="150" cy="150" r="66" fill="#b98f6e"/><path d="M84 150c0-52 30-86 66-86s66 34 66 86c-10-30-34-48-66-48s-56 18-66 48z" fill="#3b2a22"/><path d="M30 380c6-90 58-140 120-140s114 50 120 140z" fill="#8c3b52"/><path d="M110 250l40 60 40-60" fill="none" stroke="#d4a017" stroke-width="5"/></svg>`);
 
