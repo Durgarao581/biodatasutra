@@ -44,3 +44,17 @@ The gallery, chips and downloads pick it up automatically. Any font you use must
 ## Notes
 - The PDF/JPG export uses html2canvas 1.4.1 and jsPDF 2.5.1 from cdnjs.
 - Word export is HTML saved as `.doc`. Word, Google Docs and WPS open it. Photos aren't embedded there; the file has a "Paste photo here" box instead.
+
+## After editing CSS or JS
+Update the `?v=` version tags so visitors get the new files instead of cached ones:
+```
+python3 - <<'PY'
+import hashlib,re
+h=lambda p: hashlib.md5(open(p,'rb').read()).hexdigest()[:8]
+for page in ['index.html','privacy.html']:
+    s=open(page).read()
+    for f in ['css/style.css','css/sheet.css','js/i18n.js','js/templates.js','js/app.js']:
+        s=re.sub(r'(["\'])'+re.escape(f)+r'(\?v=[0-9a-f]+)?\1', lambda m: m.group(1)+f+'?v='+h(f)+m.group(1), s)
+    open(page,'w').write(s)
+PY
+```
