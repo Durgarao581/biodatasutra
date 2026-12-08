@@ -152,7 +152,8 @@
   const render = s => sheetHTML(s, dataFor(s), s.sample);
 
   /* ---------- hero + gallery ---------- */
-  const fanSpec = [['blossom', 'en', 'ganesha', 'om'], ['kovil', 'ta', 'ganesha', 'kalash'], ['maharani', 'te', 'venkatesa', 'om']];
+  /* back-left: Telugu, back-right: Tamil, front: English */
+  const fanSpec = [['blossom', 'te', 'venkatesa', 'om'], ['kovil', 'ta', 'ganesha', 'kalash'], ['maharani', 'en', 'ganesha', 'om']];
   $('#fan').innerHTML = fanSpec.map(() => '<div class="card"><div class="scaler"></div></div>').join('');
   const fanBoxes = [...document.querySelectorAll('#fan .scaler')];
   const tags = ['All', ...new Set(TEMPLATES.map(t => t.tag))];
