@@ -1,0 +1,85 @@
+/* The printable biodata sheet (A4 @ 96dpi). Colours and fonts come from the template as CSS variables. */
+.sheet{--k:1;--lfh:var(--fh);--lfb:var(--fb);position:relative;width:794px;height:1123px;flex:none;color:var(--ink);overflow:hidden;background:#fff;
+  font-family:var(--fb),'Noto Serif Telugu','Noto Serif Devanagari','Noto Serif Tamil',serif;font-size:calc(16.5px * var(--k));line-height:1.4;text-align:left}
+.sheet *{box-sizing:border-box}
+.sheet .deco{position:absolute;left:0;top:0;width:794px;height:1123px;pointer-events:none}
+.sheet .in{position:absolute;inset:0;padding:var(--pad);display:flex;flex-direction:column;overflow:hidden}
+
+/* header */
+.sheet .hd{text-align:center;color:var(--c1)}
+.sheet .sym{display:flex;justify-content:center;margin-bottom:2px}
+.sheet .glyph{font-size:42px;line-height:1;font-family:'Noto Serif Devanagari',serif;color:var(--c3)}
+.sheet .inv{font-family:var(--lfb);font-size:.86em;color:var(--c2);letter-spacing:.04em;margin:0 0 2px}
+.sheet .ttl{font-family:var(--lfh);font-size:1.95em;font-weight:600;margin:0;line-height:1.15;color:var(--c1);letter-spacing:.02em}
+.sheet .rule{display:flex;justify-content:center;margin:6px 0 2px}
+.sheet .nm{font-family:var(--fn),'Tiro Telugu','Tiro Tamil','Tiro Devanagari Hindi',serif;font-size:3em;line-height:1.1;color:var(--c1);text-align:center;margin:2px 0 4px;font-weight:400}
+.sheet .nm.serif{font-size:2em;letter-spacing:.04em;margin-top:6px}
+
+/* sections */
+.sheet .sec{margin-top:calc(12px * var(--k))}
+.sheet h3{font-family:var(--lfh);color:var(--c1);font-size:1.12em;font-weight:600;margin:0 0 calc(6px * var(--k));line-height:1.25}
+.sheet h3.fl{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.sheet h3.fl svg{flex:none}
+.sheet h3.rb{display:flex;justify-content:center}
+.sheet h3.rb span{position:relative;display:block;height:30px;line-height:30px;background:var(--c1);color:#fff;padding:0 26px;font-size:.9em;letter-spacing:.06em;white-space:nowrap}
+.sheet h3.rb span::before,.sheet h3.rb span::after{content:"";position:absolute;top:0;width:0;height:0;border-style:solid}
+.sheet h3.rb span::before{left:-13px;border-width:15px 13px 15px 0;border-color:var(--c1) var(--c1) var(--c1) transparent}
+.sheet h3.rb span::after{right:-13px;border-width:15px 0 15px 13px;border-color:var(--c1) transparent var(--c1) var(--c1)}
+.sheet h3.ln{padding-bottom:4px;border-bottom:1.5px solid var(--c3);letter-spacing:.03em}
+.sheet h3.ic{display:flex;align-items:center;gap:10px;padding-bottom:5px;border-bottom:1px solid var(--c3);letter-spacing:.08em;text-transform:uppercase;font-size:.95em}
+.sheet h3.ic svg{flex:none}
+.sheet h3.lf{display:flex;align-items:center;justify-content:center;gap:8px;font-style:italic}
+
+.sheet .row{display:grid;grid-template-columns:calc(var(--lw,196px) * var(--k)) 18px minmax(0,1fr);padding:calc(2.5px * var(--k)) 0}
+.sheet .lb{font-family:var(--lfb);font-weight:600;color:var(--c2)}
+.sheet .cl{color:var(--c3);font-weight:700}
+.sheet .val{overflow-wrap:anywhere;white-space:pre-line}
+.sheet .prose p{margin:0 0 6px;white-space:pre-line}
+.sheet .prose b{font-family:var(--lfb);color:var(--c2)}
+.sheet .duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.sheet .duo .row{grid-template-columns:calc(108px * var(--k)) 14px minmax(0,1fr)}
+.sheet .duo h3.fl svg,.sheet .duo h3.lf svg{width:24px}
+.sheet .duo h3{font-size:1.05em}
+.sheet .main{--lw:172px}
+
+/* photo frames: two rings in the template's gold */
+.sheet .ph{width:168px;height:214px;background:#e9e2d8 center/cover no-repeat;border:4px solid #fff;box-shadow:0 0 0 2px var(--c3),0 0 0 7px #fff,0 0 0 8px var(--c3),0 10px 22px rgba(0,0,0,.18)}
+.sheet .ph.arch{border-radius:84px 84px 6px 6px}
+.sheet .ph.oval{border-radius:50%;width:170px;height:220px}
+.sheet .ph.circle{border-radius:50%;width:182px;height:182px}
+.sheet .classic .ph{float:right;margin:10px 10px 14px 26px}
+.sheet .classic .ph.top{float:none;margin:10px auto 6px}
+
+/* side panel layout */
+.sheet .side{padding:0;display:grid;grid-template-columns:270px minmax(0,1fr)}
+.sheet .pan{color:var(--pt);padding:56px 30px 260px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+.sheet .pan .ph{margin:8px 0 22px;box-shadow:0 0 0 2px var(--c3),0 0 0 7px transparent,0 0 0 8px var(--c3)}
+.sheet .pan .nm{color:var(--pt);font-size:2.6em;margin-bottom:4px}
+.sheet .pan .nm.serif{font-size:1.7em}
+.sheet .pan h3{color:var(--pt);width:100%;margin-top:16px;justify-content:center;text-align:center}
+.sheet .pan h3.ln,.sheet .pan h3.ic{border-color:var(--c3)}
+.sheet .pan .row{display:block;padding:3px 0}
+.sheet .pan .lb{color:var(--pt);opacity:.72;display:block;font-size:.8em;font-weight:500;letter-spacing:.04em}
+.sheet .pan .cl{display:none}
+.sheet .main{padding:62px 54px 50px 50px;overflow:hidden}
+.sheet .main .hd{text-align:left}
+.sheet .main .sym,.sheet .main .rule{justify-content:flex-start}
+.sheet.l-side .deco{z-index:0}
+.sheet.l-side .in{z-index:1}
+
+/* band layout */
+.sheet .bandl{padding:0}
+.sheet .band{color:#fff;height:252px;padding:40px 70px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.sheet .band .inv{color:#fff;opacity:.85}
+.sheet .band .ttl{color:#fff}
+.sheet .band .glyph{color:var(--c3)}
+.sheet .mono{width:92px;height:92px;border-radius:50%;border:2px solid var(--c3);box-shadow:inset 0 0 0 5px var(--c1),inset 0 0 0 6px var(--c3);display:flex;align-items:center;justify-content:center;
+  font:44px/1 'Cinzel Decorative','Cinzel',serif;color:var(--c3);margin-bottom:10px}
+.sheet .bandl .top{display:flex;gap:30px;align-items:flex-end;padding:0 70px;margin-top:-64px}
+.sheet .bandl .top .ph{width:150px;height:188px}
+.sheet .bandl .top .ph{flex:none}
+.sheet .bandl .top .nmw{padding-bottom:6px}
+.sheet .bandl .top .nm{text-align:left;margin:0}
+.sheet .bandl .top .sub{color:var(--c2);font-style:italic;margin-top:2px}
+.sheet .bandl .body{padding:6px 70px 52px;overflow:hidden;flex:1}
+.sheet .bandl .nophoto{height:84px}
