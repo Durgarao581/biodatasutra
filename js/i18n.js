@@ -67,10 +67,10 @@ window.SECTIONS = [
 
 /* Sample shown before the user types anything. */
 window.SAMPLE = {
-  name: 'Sravani Reddy', dob: '14 March 1997', tob: '6:42 AM', pob: 'Guntur', height: "5' 4\"",
+  name: 'Ananya Krishna', dob: '14 March 1997', tob: '6:42 AM', pob: 'Guntur', height: "5' 4\"",
   religion: 'Hindu', caste: '', education: 'B.Tech (CSE), JNTU Kakinada', occupation: 'Software Engineer, Hyderabad',
   income: '₹12 LPA', rasi: 'Kanya', nakshatra: 'Hasta', gotra: '',
-  father: 'K. Venkata Rao', fatherOcc: 'Retired Bank Manager', mother: 'K. Padmavathi', motherOcc: 'Homemaker',
+  father: 'K. Venkata Krishna', fatherOcc: 'Retired Bank Manager', mother: 'K. Padmavathi', motherOcc: 'Homemaker',
   siblings: '1 younger brother (studying M.Tech)', native: 'Guntur, Andhra Pradesh',
   address: 'Kukatpally, Hyderabad', phone: '+91 98xxx xxxxx',
   about: 'Calm and family-oriented. Enjoys Carnatic music, cooking and weekend treks.',
