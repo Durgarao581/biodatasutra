@@ -47,14 +47,20 @@ window.INVOCATIONS = [
     en: '|| Sri Venkateswara Prasanna ||', te: '|| శ్రీ వేంకటేశ్వర ప్రసన్న ||', hi: '|| श्री वेंकटेश्वर प्रसन्न ||', ta: '|| ஸ்ரீ வெங்கடாஜலபதி துணை ||' },
   { id: 'shiva', label: 'Om Namah Shivaya',
     en: '|| Om Namah Shivaya ||', te: '|| ఓం నమః శివాయ ||', hi: '|| ॐ नमः शिवाय ||', ta: '|| ஓம் நமசிவாய ||' },
+  { id: 'bismillah', label: 'Bismillah',
+    en: 'Bismillah ir-Rahman ir-Rahim', te: 'బిస్మిల్లాహ్ హిర్రహ్మాన్ నిర్రహీమ్', hi: 'बिस्मिल्लाह हिर्रहमान निर्रहीम', ta: 'பிஸ்மில்லாஹ் ஹிர்ரஹ்மான் நிர்ரஹீம்' },
+  { id: 'love', label: 'God is Love',
+    en: '|| God is Love ||', te: '|| దేవుడు ప్రేమాస్వరూపి ||', hi: '|| परमेश्वर प्रेम है ||', ta: '|| தேவன் அன்பாகவே இருக்கிறார் ||' },
+  { id: 'waheguru', label: 'Ik Onkar',
+    en: '|| Ik Onkar Satnam ||', te: '|| ఇక్ ఓంకార్ సత్నామ్ ||', hi: '|| इक ओंकार सतनाम ||', ta: '|| இக் ஓங்கார் சத்நாம் ||' },
   { id: 'none', label: 'No line', en: '', te: '', hi: '', ta: '' }
 ];
 
 /* Which fields go in which section, in print order. */
 window.SECTIONS = [
   { id: 'personal',  fields: ['name', 'dob', 'tob', 'pob', 'height', 'religion', 'caste', 'education', 'occupation', 'income'] },
-  { id: 'horoscope', fields: ['rasi', 'nakshatra', 'gotra'] },
   { id: 'family',    fields: ['father', 'fatherOcc', 'mother', 'motherOcc', 'siblings', 'native'] },
+  { id: 'horoscope', fields: ['rasi', 'nakshatra', 'gotra'] },
   { id: 'contact',   fields: ['address', 'phone'] },
   { id: 'aboutSec',  fields: ['about', 'expect'], prose: true }
 ];

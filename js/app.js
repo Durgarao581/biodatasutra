@@ -8,6 +8,11 @@
   /* Field layout: section order, field order, custom fields/sections, hidden fields and renamed labels */
   const defLayout = () => ({ secs: SECTIONS.map(S => ({ id: S.id, fields: S.fields.slice() })), custom: {}, hidden: {}, labels: {} });
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  /* Designs made for a particular faith bring their own symbol and blessing line, until the user picks their own */
+  function applyFaith(t) {
+    if (t.sym || t.inv) { if (st.faith !== false) { st.sym = t.sym || st.sym; if (t.inv) { st.invId = t.inv; st.inv = null; } st.faith = true; } }
+    else if (st.faith === true) { st.sym = 'om'; st.invId = 'ganesha'; st.inv = null; st.faith = undefined; }
+  }
   const blank = () => ({ lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', sample: true, data: {} });
   let st = blank();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.data) st = Object.assign(blank(), s); } catch (e) {}
@@ -149,7 +154,7 @@
     <button type="button" class="pick" aria-label="Use ${esc(t.name)}"><div class="scaler"></div></button>
     <div class="meta"><div><b>${esc(t.name)}</b><span>${esc(t.tag)} · ${t.pals.length} colours</span></div>
     <div class="dots">${t.pals.map((p, i) => { const c = p.c1 || t.v.c1; return `<button type="button" class="dot" data-p="${i}" aria-label="${esc(p.n)}" title="${esc(p.n)}" aria-pressed="${i === 0}" style="background:${c}"></button>`; }).join('')}</div></div></div>`).join('');
-  const drawCard = c => mount(c.querySelector('.scaler'), sheetHTML(Object.assign(blank(), { tpl: c.dataset.t, pal: +c.dataset.p }), SAMPLE, true));
+  const drawCard = c => { const t = T(c.dataset.t); mount(c.querySelector('.scaler'), sheetHTML(Object.assign(blank(), { tpl: t.id, pal: +c.dataset.p }, t.sym ? { sym: t.sym } : {}, t.inv ? { invId: t.inv } : {}), SAMPLE, true)); };
   function drawShowcase() {
     fanSpec.forEach(([id, lang, inv, sym], i) => mount(fanBoxes[i], sheetHTML(Object.assign(blank(), { tpl: id, lang, invId: inv, sym }), SAMPLE, true)));
     document.querySelectorAll('#gallery .tcard').forEach(drawCard);
@@ -164,7 +169,7 @@
     const dot = e.target.closest('.dot');
     if (dot) { card.dataset.p = dot.dataset.p; card.querySelectorAll('.dot').forEach(d => d.setAttribute('aria-pressed', d === dot)); drawCard(card); return; }
     if (!e.target.closest('.pick')) return;
-    st.tpl = card.dataset.t; st.pal = +card.dataset.p; st.accent = ''; st.shape = ''; syncControls(); draw(); save();
+    st.tpl = card.dataset.t; st.pal = +card.dataset.p; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); syncControls(); draw(); save();
     $('#make').scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -256,12 +261,12 @@
   let raf;
   function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { mount($('#pvBox'), render(st)); $('#samp').classList.toggle('on', st.sample); }); }
 
-  $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.tpl = c.dataset.t; st.pal = 0; st.accent = ''; st.shape = ''; syncControls(); draw(); save(); });
+  $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.tpl = c.dataset.t; st.pal = 0; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); syncControls(); draw(); save(); });
   $('#lang').addEventListener('change', e => { st.lang = e.target.value; syncControls(); draw(); save(); });
-  $('#invSel').addEventListener('change', e => { const v = e.target.value; if (v === 'custom') st.inv = $('#inv').value; else { st.invId = v; st.inv = null; } syncControls(); draw(); save(); });
-  $('#inv').addEventListener('input', e => { st.inv = e.target.value; $('#invSel').value = 'custom'; draw(); save(); });
+  $('#invSel').addEventListener('change', e => { st.faith = false; const v = e.target.value; if (v === 'custom') st.inv = $('#inv').value; else { st.invId = v; st.inv = null; } syncControls(); draw(); save(); });
+  $('#inv').addEventListener('input', e => { st.faith = false; st.inv = e.target.value; $('#invSel').value = 'custom'; draw(); save(); });
   $('#ttl').addEventListener('input', e => { st.ttl = e.target.value; draw(); save(); });
-  $('#sym').addEventListener('change', e => { st.sym = e.target.value; draw(); save(); });
+  $('#sym').addEventListener('change', e => { st.faith = false; st.sym = e.target.value; draw(); save(); });
   $('#shape').addEventListener('change', e => { st.shape = e.target.value; draw(); save(); });
   $('#accent').addEventListener('input', e => { st.accent = e.target.value; drawPals(); draw(); save(); });
   $('#fields').addEventListener('input', e => {

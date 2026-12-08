@@ -171,6 +171,74 @@
     return s;
   };
 
+  /* ---------- ornaments for the second collection ---------- */
+  /* Kerala nilavilakku (brass lamp) */
+  const vilakku = (x, y, s, g) => `<g transform="translate(${x} ${y}) scale(${s})">
+    ${[-22, 0, 22].map(dx => `<path d="M${dx} -118C${dx - 5} -128 ${dx - 2} -138 ${dx} -146C${dx + 2} -138 ${dx + 5} -128 ${dx} -118Z" fill="#f59e0b"/><path d="M${dx} -120C${dx - 2} -125 ${dx - 1} -130 ${dx} -134C${dx + 1} -130 ${dx + 2} -125 ${dx} -120Z" fill="#fde68a"/>`).join('')}
+    <path d="M-34 -116C-30 -104 30 -104 34 -116Z" fill="${g}"/><ellipse cy="-116" rx="34" ry="4" fill="${g}"/>
+    <circle cy="-150" r="4" fill="${g}"/><path d="M0 -146L-5 -156H5Z" fill="${g}"/>
+    <rect x="-3.5" y="-104" width="7" height="78" fill="${g}"/>
+    ${[-92, -70, -48].map(yy => `<ellipse cy="${yy}" rx="9" ry="4" fill="${g}"/>`).join('')}
+    <path d="M-20 -26C-16 -16 16 -16 20 -26Z" fill="${g}"/><path d="M-30 0C-30 -10-14 -16 0 -16C14 -16 30 -10 30 0Z" fill="${g}"/><rect x="-34" y="0" width="68" height="5" rx="2" fill="${g}"/></g>`;
+  const kasavuRow = (y, x0, x1, g, c) => {
+    let s = '';
+    for (let x = x0, i = 0; x <= x1; x += 18, i++) s += i % 3 === 1 ? `<path d="M${x} ${y - 6}L${x + 5} ${y}L${x} ${y + 6}L${x - 5} ${y}Z" fill="${g}"/>` : `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2 : 3}" fill="${i % 3 ? c : g}"/>`;
+    return s;
+  };
+
+  /* Islamic eight-point star trellis */
+  const girihDef = (id, c, op) => `<pattern id="${id}" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="${c}" stroke-width="1.2" opacity="${op}">
+    <rect x="20" y="20" width="24" height="24"/><rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/>
+    <path d="M32 15V0M32 49V64M15 32H0M49 32H64M20 20L8 8M44 20L56 8M20 44L8 56M44 44L56 56"/>
+    <rect x="-12" y="-12" width="24" height="24" transform="rotate(45 0 0)"/><rect x="52" y="-12" width="24" height="24" transform="rotate(45 64 0)"/>
+    <rect x="-12" y="52" width="24" height="24" transform="rotate(45 0 64)"/><rect x="52" y="52" width="24" height="24" transform="rotate(45 64 64)"/></g></pattern>`;
+  const lantern = (x, y, s, g, chain = 80) => `<path d="M${x} ${y - chain}V${y - 34 * s}" stroke="${g}" stroke-width="1.6"/>
+    <g transform="translate(${x} ${y}) scale(${s})"><circle cy="4" r="26" fill="#fde68a" opacity=".22"/>
+    <path d="M-10 -34H10L16 -22H-16Z" fill="${g}"/><circle cy="-38" r="4" fill="none" stroke="${g}" stroke-width="2"/>
+    <path d="M-16 -22L-20 14L-10 30H10L20 14L16 -22Z" fill="#fff4c7" stroke="${g}" stroke-width="2.4"/>
+    <path d="M-6 -22V30M6 -22V30M-18 -4H18" stroke="${g}" stroke-width="1.3"/><path d="M-10 30L0 44L10 30Z" fill="${g}"/><circle cy="48" r="3" fill="${g}"/></g>`;
+  const crescentStar = (x, y, g) => `<path d="M${x - 4} ${y - 20}A15 15 0 1 0 ${x + 8} ${y + 6}A12 12 0 1 1 ${x - 4} ${y - 20}Z" fill="${g}"/>
+    <path d="M${x + 9} ${y - 14}l2.4 5 5.4.6-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.6z" fill="${g}"/>`;
+
+  /* calla lily spray */
+  const calla = (x, y, rot, s, line, spadix, stem) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <path d="M0 0Q-6 70 -2 150" stroke="${stem}" stroke-width="3.2" fill="none"/>
+    <path d="M0 0C-9-18-3-48 16-66C20-50 30-36 48-31C32-20 14-9 0 0Z" fill="#fff" stroke="${line}" stroke-width="1.8"/>
+    <path d="M16 -66C12-48 10-30 4-6" fill="none" stroke="${line}" stroke-width="1" opacity=".6"/>
+    <path d="M7 -10Q12 -26 17 -40" stroke="${spadix}" stroke-width="4" stroke-linecap="round"/></g>`;
+  const lilySpray = v => `${leaf(40, 210, 150, -62, v.lf, v.lf2)}${leaf(70, 240, 120, -30, v.lf2, v.lf)}${sprig(20, 120, 140, 8, v.lf)}${sprig(120, 20, 130, 70, v.lf2)}
+    ${calla(110, 120, -30, 1.15, v.c3, '#e9c46a', v.lf)}${calla(150, 150, 10, 1, v.c3, '#e9c46a', v.lf2)}${calla(70, 165, -62, .9, v.c3, '#e9c46a', v.lf)}
+    ${[[210, 70], [228, 92], [190, 52], [56, 250], [36, 270]].map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${3 + i % 2}" fill="${v.c3}" opacity=".7"/>`).join('')}`;
+
+  /* Bengali alpona: white swirl band on the red sari border, plus corner motifs */
+  const alponaBand = (len, c) => {
+    let s = `<path d="M0 0`;
+    for (let x = 0; x < len; x += 40) s += `Q${x + 10} -12 ${x + 20} 0T${x + 40} 0`;
+    s += `" fill="none" stroke="${c}" stroke-width="2"/>`;
+    for (let x = 20; x < len; x += 40) s += `<circle cx="${x}" cy="0" r="3" fill="${c}"/><circle cx="${x - 10}" cy="-9" r="1.8" fill="${c}"/><circle cx="${x + 10}" cy="9" r="1.8" fill="${c}"/>`;
+    return s;
+  };
+  const alponaCorner = (c, r) => {
+    let s = '';
+    for (let k = 0; k < 6; k++) s += `<path d="${petal(r * .1, r * .55, r * .13)}" transform="rotate(${n1(90 * (k + .5) / 6)})" fill="none" stroke="${c}" stroke-width="2"/>`;
+    s += `<path d="M${r * .7} 0A${r * .7} ${r * .7} 0 0 1 0 ${r * .7}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    for (let k = 0; k <= 9; k++) { const t = rad(90 * k / 9); s += `<path d="M${n1(Math.cos(t) * r * .78)} ${n1(Math.sin(t) * r * .78)}q${n1(Math.cos(t) * 10)} ${n1(Math.sin(t) * 10)} ${n1(Math.cos(t + .9) * 9)} ${n1(Math.sin(t + .9) * 9)}" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="${n1(Math.cos(t) * r * .95)}" cy="${n1(Math.sin(t) * r * .95)}" r="2.4" fill="${c}"/>`; }
+    return s + `<circle r="${r * .08}" fill="${c}"/>`;
+  };
+
+  /* Art Deco sunburst and stepped corners */
+  const sunburst = (g, r) => {
+    let s = '';
+    for (let k = 0; k <= 12; k++) { const t = rad(90 * k / 12), L = k % 2 ? r * .7 : r; s += `<path d="M${n1(Math.cos(t) * r * .18)} ${n1(Math.sin(t) * r * .18)}L${n1(Math.cos(t) * L)} ${n1(Math.sin(t) * L)}" stroke="${g}" stroke-width="${k % 2 ? 1 : 1.8}"/>`; }
+    return s + [.18, .26].map(k => `<path d="M${n1(r * k)} 0A${n1(r * k)} ${n1(r * k)} 0 0 1 0 ${n1(r * k)}" fill="none" stroke="${g}" stroke-width="1.6"/>`).join('');
+  };
+  const steps = g => `<path d="M0 60V0H60M10 60V10H60M20 60V20H60M0 0L20 20" fill="none" stroke="${g}" stroke-width="1.6"/><rect x="26" y="26" width="8" height="8" fill="${g}" transform="rotate(45 30 30)"/>`;
+  const decoFan = (x, y, r, g) => {
+    let s = `<g transform="translate(${x} ${y})">`;
+    for (let k = 0; k <= 16; k++) { const t = rad(180 * k / 16); s += `<path d="M${n1(Math.cos(t) * r * .3)} ${n1(Math.sin(t) * r * .3)}L${n1(Math.cos(t) * r)} ${n1(Math.sin(t) * r)}" stroke="${g}" stroke-width="${k % 2 ? 1 : 1.8}"/>`; }
+    return s + [.3, .55, 1].map(k => `<path d="M${-r * k} 0A${r * k} ${r * k} 0 0 0 ${r * k} 0" fill="none" stroke="${g}" stroke-width="1.6"/>`).join('') + '</g>';
+  };
+
   /* ---------- templates ---------- */
   window.TEMPLATES = [
     { id: 'maharani', name: 'Maharani', tag: 'Royal', layout: 'classic', hs: 'flourish', photo: 'arch', nameStyle: 'script',
@@ -306,7 +374,67 @@
         `${paper(id, v.bg)}${paisleyBand(0, 92, v)}${paisleyBand(H - 92, 92, v, true)}
         <rect x="0" y="92" width="16" height="${H - 184}" fill="${v.band}"/><rect x="${W - 16}" y="92" width="16" height="${H - 184}" fill="${v.band}"/>
         <path d="M24 92V${H - 92}M${W - 24} 92V${H - 92}" stroke="${v.p1}" stroke-width="2"/>
-        ${mandala(W / 2, H / 2 + 60, 250, v.c1, .06)}`) }
+        ${mandala(W / 2, H / 2 + 60, 250, v.c1, .06)}`) },
+
+    { id: 'kasavu', name: 'Kasavu', tag: 'South Indian', layout: 'classic', hs: 'flourish', photo: 'arch', nameStyle: 'script',
+      v: { c1: '#7a1f1f', c2: '#5e1717', c3: '#b8892d', ink: '#2a1d12', bg: '#fbf6e8', ln: '#7a1f1f', fh: "'Cinzel', serif", fb: "'Cormorant Garamond', serif", fn: "'Pinyon Script', cursive", pad: '128px 100px 170px' },
+      pals: [{ n: 'Gold & maroon' }, { n: 'Gold & green', c1: '#1f5a3a', c2: '#174a2f', ln: '#1f5a3a' }, { n: 'Gold & blue', c1: '#1d3a6b', c2: '#152c52', ln: '#1d3a6b' }],
+      deco: (v, id) => svg(id, v, '',
+        `${paper(id, v.bg)}
+        <rect x="16" y="16" width="${W - 32}" height="${H - 32}" fill="none" stroke="url(#g-${id})" stroke-width="18"/>
+        ${frame(31, 31, W - 62, H - 62, v.ln, 3)}${frame(38, 38, W - 76, H - 76, `url(#g-${id})`, 1.4)}
+        <g>${kasavuRow(62, 70, W - 70, `url(#g-${id})`, v.ln)}</g><path d="M60 76H${W - 60}" stroke="url(#g-${id})" stroke-width="1"/>
+        <g>${kasavuRow(H - 62, 70, W - 70, `url(#g-${id})`, v.ln)}</g><path d="M60 ${H - 76}H${W - 60}" stroke="url(#g-${id})" stroke-width="1"/>
+        ${vilakku(W / 2, H - 82, .62, `url(#g-${id})`)}
+        ${four(`<path d="M0 0H34M0 0V34" stroke="${v.ln}" stroke-width="2.4"/><circle cx="12" cy="12" r="4" fill="url(#g-${id})"/>`, 50, 86)}`) },
+
+    { id: 'noor', name: 'Noor', tag: 'Islamic', layout: 'classic', hs: 'flourish', photo: 'arch', nameStyle: 'script', sym: 'none', inv: 'bismillah',
+      v: { c1: '#0b4a3c', c2: '#093b30', c3: '#c9a23b', ink: '#1d2420', panel: '#fdf8ec', fh: "'Cinzel', serif", fb: "'EB Garamond', serif", fn: "'Great Vibes', cursive", pad: '214px 118px 92px' },
+      pals: [{ n: 'Emerald' }, { n: 'Midnight', c1: '#14244a', c2: '#0f1b38' }, { n: 'Plum', c1: '#4a1840', c2: '#381230' }, { n: 'Teal', c1: '#0c4f57', c2: '#093d43' }],
+      deco: (v, id) => svg(id, v, girihDef('q-' + id, v.c3, .35),
+        `<rect width="${W}" height="${H}" fill="${v.c1}"/><rect width="${W}" height="${H}" fill="url(#q-${id})"/>
+        ${frame(18, 18, W - 36, H - 36, `url(#g-${id})`, 2.4)}${frame(26, 26, W - 52, H - 52, `url(#g-${id})`, 1)}
+        <path d="${arch(70, 84, W - 140, H - 140, 200)}" fill="${v.panel}" stroke="url(#g-${id})" stroke-width="4"/>
+        <path d="${arch(70, 84, W - 140, H - 140, 200)}" filter="url(#n-${id})"/>
+        <path d="${arch(81, 98, W - 162, H - 165, 190)}" fill="none" stroke="url(#g-${id})" stroke-width="1.1"/>
+        ${crescentStar(W / 2 - 2, 52, `url(#g-${id})`)}
+        ${lantern(150, 170, 1.05, `url(#g-${id})`, 150)}${lantern(W - 150, 170, 1.05, `url(#g-${id})`, 150)}${lantern(96, 110, .7, `url(#g-${id})`, 90)}${lantern(W - 96, 110, .7, `url(#g-${id})`, 90)}
+        ${mandala(W / 2, H - 56, 170, v.c3, .1)}`) },
+
+    { id: 'lily', name: 'Lily & Lace', tag: 'Elegant', layout: 'classic', hs: 'leaf', photo: 'oval', nameStyle: 'script', sym: 'cross', inv: 'love',
+      v: { c1: '#3f5a4f', c2: '#33493f', c3: '#9aa89f', ink: '#2b3330', bg: '#fffefb', gold: SILVER, lf: '#9cb59a', lf2: '#6f8f74', fh: "'Playfair Display', serif", fb: "'Cormorant Garamond', serif", fn: "'Pinyon Script', cursive", pad: '150px 96px 150px' },
+      pals: [{ n: 'Sage' }, { n: 'Navy', c1: '#24345a', c2: '#1c2947' }, { n: 'Blush', c1: '#8a4a5a', c2: '#6e3a48', gold: ROSE, c3: '#c9a19a' }, { n: 'Gold', c1: '#5a4a24', c2: '#46391b', gold: GOLD, c3: '#c9a23b' }],
+      deco: (v, id) => svg(id, v, '',
+        `${paper(id, v.bg)}
+        <path d="${scallop(30, 30, W - 60, H - 60, 18)}" fill="none" stroke="url(#g-${id})" stroke-width="1.6"/>
+        ${beads(42, 42, W - 84, H - 84, `url(#g-${id})`, 9, 2.6)}${frame(50, 50, W - 100, H - 100, `url(#g-${id})`, .8)}
+        <g>${lilySpray(v)}</g><g transform="translate(${W} ${H}) scale(-.85)">${lilySpray(v)}</g>`) },
+
+    { id: 'lalpaar', name: 'Lal Paar', tag: 'Bengali', layout: 'classic', hs: 'ribbon', photo: 'rect', nameStyle: 'serif',
+      v: { c1: '#b3121f', c2: '#8c0e18', c3: '#c99a32', ink: '#2a1510', bg: '#fffdf7', fh: "'Cinzel', serif", fb: "'Lora', serif", fn: "'Cinzel', serif", pad: '118px 116px 120px' },
+      pals: [{ n: 'Lal (red)' }, { n: 'Sindoor', c1: '#c2410c', c2: '#9a330a' }, { n: 'Maroon', c1: '#7a0f1f', c2: '#5e0b17' }],
+      deco: (v, id) => svg(id, v, '',
+        `${paper(id, v.bg)}
+        <rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${v.c1}" stroke-width="88"/>
+        <rect x="44" y="44" width="${W - 88}" height="${H - 88}" fill="none" stroke="url(#g-${id})" stroke-width="3"/>
+        <rect x="50" y="50" width="${W - 100}" height="${H - 100}" fill="none" stroke="${v.c1}" stroke-width="1"/>
+        <g transform="translate(24 22)">${alponaBand(W - 48, '#fff')}</g><g transform="translate(24 ${H - 22})">${alponaBand(W - 48, '#fff')}</g>
+        <g transform="translate(22 48) rotate(90)">${alponaBand(H - 96, '#fff')}</g><g transform="translate(${W - 22} 48) rotate(90)">${alponaBand(H - 96, '#fff')}</g>
+        ${four(alponaCorner(v.c1, 100), 50)}
+        ${mandala(W / 2, H / 2 + 80, 230, v.c1, .05)}`) },
+
+    { id: 'deconoir', name: 'Deco Noir', tag: 'Modern luxe', layout: 'classic', hs: 'line', photo: 'rect', nameStyle: 'serif',
+      v: { c1: '#d4af37', c2: '#cdb27a', c3: '#b8892d', ink: '#efe6d2', bg: '#0f0f11', fh: "'Poiret One', 'Cinzel', serif", fb: "'EB Garamond', serif", fn: "'Cinzel Decorative', serif", pad: '176px 104px 104px' },
+      pals: [{ n: 'Noir' }, { n: 'Emerald noir', bg: '#0b261e' }, { n: 'Navy noir', bg: '#0d1729' }, { n: 'Wine noir', bg: '#26090f' }],
+      deco: (v, id) => svg(id, v, '',
+        `<rect width="${W}" height="${H}" fill="${v.bg}"/>
+        ${frame(22, 22, W - 44, H - 44, `url(#g-${id})`, 2.2)}${frame(32, 32, W - 64, H - 64, `url(#g-${id})`, .8)}${frame(40, 40, W - 80, H - 80, `url(#g-${id})`, .8)}
+        ${four(steps(`url(#g-${id})`), 40)}
+        ${four(sunburst(`url(#g-${id})`, 105), 40).replace(/<g transform/g, '<g opacity=".45" transform')}
+        ${decoFan(W / 2, 40, 110, `url(#g-${id})`)}
+        <path d="M${W / 2 - 150} ${H - 70}H${W / 2 + 150}M${W / 2 - 110} ${H - 62}H${W / 2 + 110}M${W / 2 - 70} ${H - 54}H${W / 2 + 70}" stroke="url(#g-${id})" stroke-width="1.4"/>
+        <path d="M${W / 2} ${H - 96}L${W / 2 + 10} ${H - 84}L${W / 2} ${H - 72}L${W / 2 - 10} ${H - 84}Z" fill="url(#g-${id})"/>`) }
+
   ];
 
   /* placeholder portrait for sample previews only */
