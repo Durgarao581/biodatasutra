@@ -433,7 +433,40 @@
         ${four(sunburst(`url(#g-${id})`, 105), 40).replace(/<g transform/g, '<g opacity=".45" transform')}
         ${decoFan(W / 2, 40, 110, `url(#g-${id})`)}
         <path d="M${W / 2 - 150} ${H - 70}H${W / 2 + 150}M${W / 2 - 110} ${H - 62}H${W / 2 + 110}M${W / 2 - 70} ${H - 54}H${W / 2 + 70}" stroke="url(#g-${id})" stroke-width="1.4"/>
-        <path d="M${W / 2} ${H - 96}L${W / 2 + 10} ${H - 84}L${W / 2} ${H - 72}L${W / 2 - 10} ${H - 84}Z" fill="url(#g-${id})"/>`) }
+        <path d="M${W / 2} ${H - 96}L${W / 2 + 10} ${H - 84}L${W / 2} ${H - 72}L${W / 2 - 10} ${H - 84}Z" fill="url(#g-${id})"/>`) },
+
+    { id: 'ivory', name: 'Ivory Classic', tag: 'Minimal', layout: 'classic', hs: 'center', photo: 'rect', nameStyle: 'script',
+      v: { c1: '#2f2a26', c2: '#5c4a3d', c3: '#b08a3e', ink: '#2f2a26', bg: '#fdfaf3', fh: "'Cormorant Garamond', serif", fb: "'EB Garamond', serif", fn: "'Pinyon Script', cursive", pad: '96px 96px 90px' },
+      pals: [{ n: 'Gold' }, { n: 'Silver', c3: '#9aa1aa', gold: SILVER }, { n: 'Burgundy', c1: '#6b1d2e', c2: '#6b1d2e' }, { n: 'Navy', c1: '#1e2f52', c2: '#1e2f52' }],
+      deco: (v, id) => svg(id, v, '',
+        `${paper(id, v.bg)}${frame(34, 34, W - 68, H - 68, `url(#g-${id})`, 1.4)}${frame(41, 41, W - 82, H - 82, `url(#g-${id})`, .6)}
+        ${[[W / 2, 34], [W / 2, H - 34], [34, H / 2], [W - 34, H / 2]].map(([x, y]) => `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" fill="${v.bg}" stroke="url(#g-${id})" stroke-width="1.2" transform="rotate(45 ${x} ${y})"/>`).join('')}`) },
+
+    { id: 'pearl', name: 'Pearl', tag: 'Minimal', layout: 'classic', hs: 'center', photo: 'circle', nameStyle: 'serif',
+      v: { c1: '#1f2937', c2: '#4b5563', c3: '#c8a96a', ink: '#1f2937', bg: '#ffffff', fh: "'Montserrat', sans-serif", fb: "'Montserrat', sans-serif", fn: "'Cormorant Garamond', serif", pad: '92px 92px 88px' },
+      pals: [{ n: 'Champagne' }, { n: 'Navy', c1: '#1e3a5f', c2: '#1e3a5f' }, { n: 'Emerald', c1: '#14532d', c2: '#14532d' }, { n: 'Rose', c1: '#7a3b4a', c2: '#7a3b4a', c3: '#c9a19a', gold: ROSE }],
+      deco: (v, id) => svg(id, v, '',
+        `<rect width="${W}" height="${H}" fill="${v.bg}"/>${frame(28, 28, W - 56, H - 56, '#e5e7eb', 1.2)}
+        ${beads(40, 40, W - 80, H - 80, `url(#g-${id})`, 14, 3)}
+        <path d="M${W / 2 - 40} 62H${W / 2 + 40}M${W / 2 - 40} ${H - 62}H${W / 2 + 40}" stroke="url(#g-${id})" stroke-width="2"/>`) },
+
+    { id: 'blushline', name: 'Blush Line', tag: 'Minimal', layout: 'classic', hs: 'center', photo: 'oval', nameStyle: 'script',
+      v: { c1: '#8a4a57', c2: '#6e3743', c3: '#c48b7d', ink: '#3a2a2d', bg: '#fbf0ec', panel: '#fffdfc', gold: ROSE, fh: "'Playfair Display', serif", fb: "'Lora', serif", fn: "'Great Vibes', cursive", pad: '112px 100px 100px' },
+      pals: [{ n: 'Blush' }, { n: 'Lavender', c1: '#5b4a8a', c2: '#493b70', bg: '#f3effa', c3: '#a99bd0', gold: SILVER }, { n: 'Mint', c1: '#2f6b5b', c2: '#245245', bg: '#eaf4ef', c3: '#9cb59a', gold: GOLD }, { n: 'Sand', c1: '#6b5233', c2: '#553f25', bg: '#f4ede2', c3: '#c9a96e', gold: GOLD }],
+      deco: (v, id) => svg(id, v, '',
+        `<rect width="${W}" height="${H}" fill="${v.bg}"/>
+        <rect x="40" y="40" width="${W - 80}" height="${H - 80}" rx="22" fill="${v.panel}"/>
+        <rect x="52" y="52" width="${W - 104}" height="${H - 104}" rx="16" fill="none" stroke="url(#g-${id})" stroke-width="1.2"/>
+        <g transform="translate(${W / 2} 74)" fill="none" stroke="url(#g-${id})" stroke-width="1.3">
+          <path d="M-60 0H60"/><path d="M0 0C-6-10-18-14-28-12C-22-4-12 0 0 0ZM0 0C6-10 18-14 28-12C22-4 12 0 0 0Z" fill="url(#g-${id})" stroke="none"/><circle r="3" fill="url(#g-${id})" stroke="none"/></g>`) },
+
+    { id: 'linen', name: 'Linen', tag: 'Minimal', layout: 'side', hs: 'center', photo: 'rect', nameStyle: 'serif',
+      v: { c1: '#3a3530', c2: '#3a3530', c3: '#b9a27a', ink: '#2f2b27', bg: '#ffffff', panel: '#efe9df', pt: '#3a3530', fh: "'Cormorant Garamond', serif", fb: "'EB Garamond', serif", fn: "'Cormorant Garamond', serif", pad: '0' },
+      pals: [{ n: 'Linen' }, { n: 'Stone', panel: '#e9e8e4', c3: '#9aa1aa', gold: SILVER }, { n: 'Sky', panel: '#e6eef5', c1: '#23395b', c2: '#23395b', pt: '#23395b' }, { n: 'Sage', panel: '#e7eee5', c1: '#2f4a3a', c2: '#2f4a3a', pt: '#2f4a3a' }],
+      deco: (v, id) => svg(id, v, '',
+        `<rect width="${W}" height="${H}" fill="${v.bg}"/><rect width="270" height="${H}" fill="${v.panel}"/>
+        <path d="M270 0V${H}" stroke="url(#g-${id})" stroke-width="1"/>${frame(20, 20, W - 40, H - 40, `url(#g-${id})`, .8)}`) }
+
 
   ];
 

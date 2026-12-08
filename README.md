@@ -5,7 +5,7 @@ Live at **https://biodata.rupify.co.in** (a Rupify project).
 A static site (plain HTML, CSS and JavaScript, no build step). It runs entirely in the browser: no server, no database, and no uploads.
 
 ## What's in it
-- 17 designs in 62 colourways (`js/templates.js`): Maharani, Jharokha, Blossom, Emerald Jaali, Kovil Bells, Genda Phool, Pichwai Lotus, Regal Monogram, Mayura, Minimal Gold, Rose Damask, Kalamkari Paisley, Kasavu, Noor, Lily & Lace, Lal Paar, Deco Noir. All ornaments are original SVG drawn in code, so they're yours to use and they export sharply
+- 21 designs in 78 colourways (`js/templates.js`): Maharani, Jharokha, Blossom, Emerald Jaali, Kovil Bells, Genda Phool, Pichwai Lotus, Regal Monogram, Mayura, Minimal Gold, Rose Damask, Kalamkari Paisley, Kasavu, Noor, Lily & Lace, Lal Paar, Deco Noir, Ivory Classic, Pearl, Blush Line, Linen. All ornaments are original SVG drawn in code, so they're yours to use and they export sharply
 - Headings in English, Telugu, Hindi and Tamil (`js/i18n.js`)
 - Live preview with a form, a photo upload (kept in the browser only), an accent colour, a blessing line and a symbol
 - Downloads: A4 PDF, a WhatsApp JPG, an editable Word (.doc) file and Print

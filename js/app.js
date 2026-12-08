@@ -58,6 +58,7 @@
     if (hs === 'flourish') return `<h3 class="fl">${flo(v.c3)}${x}${flo(v.c3, 1)}</h3>`;
     if (hs === 'leaf') return `<h3 class="lf">${lf(v.c3)}${x}${lf(v.c3, 1)}</h3>`;
     if (hs === 'ribbon') return `<h3 class="rb">${x}</h3>`;
+    if (hs === 'center') return `<h3 class="ct">${x}</h3>`;
     if (hs === 'icon') return `<h3 class="ic">${ico(id, v.c3)}${x}</h3>`;
     return `<h3 class="ln">${x}</h3>`;
   };
