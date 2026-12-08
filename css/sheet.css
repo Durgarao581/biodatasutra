@@ -86,3 +86,7 @@
 .sheet .bandl .top .sub{color:var(--c2);font-style:italic;margin-top:2px}
 .sheet .bandl .body{padding:6px 70px 52px;overflow:hidden;flex:1}
 .sheet .bandl .nophoto{height:84px}
+
+/* optional credit line */
+.sheet .credit{position:absolute;left:0;right:0;bottom:9px;z-index:3;text-align:center;pointer-events:none}
+.sheet .credit span{display:inline-block;font:500 11px/1.6 'Mukta','Montserrat',sans-serif;color:#5b4b4f;background:rgba(255,255,255,.82);padding:0 10px;border-radius:999px;letter-spacing:.02em}

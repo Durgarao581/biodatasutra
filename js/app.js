@@ -13,7 +13,10 @@
     if (t.sym || t.inv) { if (st.faith !== false) { st.sym = t.sym || st.sym; if (t.inv) { st.invId = t.inv; st.inv = null; } st.faith = true; } }
     else if (st.faith === true) { st.sym = 'om'; st.invId = 'ganesha'; st.inv = null; st.faith = undefined; }
   }
-  const blank = () => ({ font: '', lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', sample: true, data: {} });
+  /* Anonymous usage events: never send biodata details */
+  let shareFile = null;
+  const track = (name, params) => { try { if (window.gtag) gtag('event', name, params || {}); } catch (e) {} };
+  const blank = () => ({ credit: true, font: '', lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', sample: true, data: {} });
   let st = blank();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.data) st = Object.assign(blank(), s); } catch (e) {}
   /* Older saves kept extra details as "Label: value" lines: turn them into real custom fields */
@@ -121,7 +124,8 @@
     } else {
       inner = `<div class="in classic fit">${hd(!name)}${name}${name ? rule(v.c3) : ''}${flow(ids, !!name, ph(), ph('top'))}</div>`;
     }
-    return `<div class="sheet l-${t.layout}" data-lang="${lang}" style="${esc(vars).replace(/&#39;/g, "'")}">${t.deco(v, t.id + (s.pal || 0))}${inner}</div>`;
+    const credit = s.credit === false ? '' : '<div class="credit"><span>Made free at biodata.rupify.co.in</span></div>';
+    return `<div class="sheet l-${t.layout}" data-lang="${lang}" style="${esc(vars).replace(/&#39;/g, "'")}">${t.deco(v, t.id + (s.pal || 0))}${inner}${credit}</div>`;
   }
 
   /* Shrink text until every column fits on one page */
@@ -173,6 +177,7 @@
     if (dot) { card.dataset.p = dot.dataset.p; card.querySelectorAll('.dot').forEach(d => d.setAttribute('aria-pressed', d === dot)); drawCard(card); return; }
     if (!e.target.closest('.pick')) return;
     st.tpl = card.dataset.t; st.pal = +card.dataset.p; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); syncControls(); draw(); save();
+    track('select_design', { design: st.tpl, colour: T(st.tpl).pals[st.pal].n, from: 'gallery' });
     $('#make').scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -246,7 +251,7 @@
   $('#chips').innerHTML = TEMPLATES.map(t => `<button type="button" class="chip" data-t="${t.id}"><i style="background:linear-gradient(135deg,${t.v.c1} 50%,${t.v.c3} 50%)"></i>${esc(t.name)}</button>`).join('');
   const drawPals = () => { const t = T(st.tpl); $('#pals').innerHTML = t.pals.map((p, i) => `<button type="button" class="chip" data-p="${i}" aria-pressed="${i === st.pal && !st.accent}"><i style="background:${p.c1 || t.v.c1}"></i>${esc(p.n)}</button>`).join(''); };
   $('#fonts').innerHTML = FONT_STYLES.map(f => `<button type="button" class="chip font" data-font="${f.id}" style="${f.fh ? `font-family:${esc(f.fh)}` : ''}"><span class="aa" style="${f.fn ? `font-family:${esc(f.fn)}` : ''}">Aa</span>${esc(f.name)}</button>`).join('');
-  $('#fonts').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.font = c.dataset.font; syncControls(); draw(); save(); });
+  $('#fonts').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.font = c.dataset.font; track('select_font', { font: st.font || 'default' }); syncControls(); draw(); save(); });
   $('#pals').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.pal = +c.dataset.p; st.accent = ''; syncControls(); draw(); save(); });
   $('#lang').innerHTML = Object.entries(LANGS).map(([k, l]) => `<option value="${k}">${esc(l.name)}</option>`).join('');
   $('#invSel').innerHTML = INVOCATIONS.map(i => `<option value="${i.id}">${esc(i.label)}</option>`).join('') + '<option value="custom">My own text</option>';
@@ -256,6 +261,7 @@
     $('#lang').value = st.lang; $('#sym').value = st.sym; $('#shape').value = st.shape;
     $('#accent').value = st.accent || look(Object.assign({}, st, { accent: '' }))[1].c1;
     drawPals();
+    $('#credit').checked = st.credit !== false;
     document.querySelectorAll('#fonts .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.font === (st.font || '')));
     $('#invSel').value = st.inv !== null ? 'custom' : st.invId;
     $('#inv').value = invText(st); $('#ttl').value = st.ttl;
@@ -265,10 +271,10 @@
   }
 
   let raf;
-  function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { mount($('#pvBox'), render(st)); $('#samp').classList.toggle('on', st.sample); }); }
+  function draw() { shareFile = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { mount($('#pvBox'), render(st)); $('#samp').classList.toggle('on', st.sample); }); }
 
-  $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.tpl = c.dataset.t; st.pal = 0; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); syncControls(); draw(); save(); });
-  $('#lang').addEventListener('change', e => { st.lang = e.target.value; syncControls(); draw(); save(); });
+  $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; st.tpl = c.dataset.t; st.pal = 0; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); track('select_design', { design: st.tpl, from: 'maker' }); syncControls(); draw(); save(); });
+  $('#lang').addEventListener('change', e => { st.lang = e.target.value; track('select_language', { language: st.lang }); syncControls(); draw(); save(); });
   $('#invSel').addEventListener('change', e => { st.faith = false; const v = e.target.value; if (v === 'custom') st.inv = $('#inv').value; else { st.invId = v; st.inv = null; } syncControls(); draw(); save(); });
   $('#inv').addEventListener('input', e => { st.faith = false; st.inv = e.target.value; $('#invSel').value = 'custom'; draw(); save(); });
   $('#ttl').addEventListener('input', e => { st.ttl = e.target.value; draw(); save(); });
@@ -353,6 +359,7 @@ ${lay.secs.slice(1).map(tbl).join('')}
 
   document.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', async () => {
     const kind = b.dataset.dl;
+    track('download', { format: kind, design: st.tpl, language: st.lang, font: st.font || 'default', sample: !!st.sample });
     if (st.sample && kind !== 'print') toast('Downloading the sample. Type your own details first to replace it.');
     try {
       if (kind === 'doc') { saveBlob(new Blob(['﻿', wordHTML(st, dataFor(st), false)], { type: 'application/msword' }), fileBase() + '.doc'); return; }
@@ -374,6 +381,41 @@ ${lay.secs.slice(1).map(tbl).join('')}
       } finally { b.disabled = false; b.textContent = label; }
     } catch (e) { toast('Download failed. Check your connection and try again.'); }
   }));
+
+  $('#credit').addEventListener('change', e => { st.credit = e.target.checked; track('credit_line', { on: st.credit }); draw(); save(); });
+
+  /* Share the biodata image straight to WhatsApp (or any app) on phones.
+     Making the image takes a moment, so if the browser refuses to open the share sheet afterwards,
+     the image is kept and one more tap shares it. */
+  $('#shareWa').addEventListener('click', async () => {
+    const b = $('#shareWa'), label = b.innerHTML;
+    const text = 'Marriage biodata, made free at https://biodata.rupify.co.in';
+    try {
+      if (!shareFile) {
+        if (st.sample) toast('Sharing the sample. Type your own details first to replace it.');
+        b.disabled = true; b.textContent = 'Preparing…';
+        const canvas = await capture();
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+        shareFile = new File([blob], fileBase() + '.jpg', { type: 'image/jpeg' });
+        b.disabled = false; b.innerHTML = label;
+      }
+      if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+        try {
+          await navigator.share({ files: [shareFile], text });
+          track('share', { method: 'share_sheet', design: st.tpl, language: st.lang }); shareFile = null;
+        } catch (e) {
+          if (e.name === 'NotAllowedError') { b.textContent = 'Tap again to share'; return; }
+          if (e.name !== 'AbortError') throw e;
+          shareFile = null;
+        }
+      } else {
+        saveBlob(shareFile, shareFile.name); shareFile = null;
+        toast('Image saved. Open WhatsApp and attach it from your photos or downloads.');
+        track('share', { method: 'download_fallback', design: st.tpl, language: st.lang });
+      }
+      b.innerHTML = label;
+    } catch (e) { b.disabled = false; b.innerHTML = label; shareFile = null; toast('Could not prepare the image. Check your connection and try again.'); }
+  });
 
   /* Blank Word formats, one per language */
   $('#wbtns').innerHTML = Object.entries(LANGS).map(([k, l]) => `<button type="button" class="btn" data-w="${k}"><span>${esc(LABELS.title[k])}<small>${esc(l.name)} · Word</small></span></button>`).join('');
