@@ -16,7 +16,7 @@
   /* Anonymous usage events: never send biodata details */
   let shareFile = null;
   const track = (name, params) => { try { if (window.gtag) gtag('event', name, params || {}); } catch (e) {} };
-  const blank = () => ({ credit: true, font: '', lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', sample: true, data: {} });
+  const blank = () => ({ credit: true, font: '', lay: defLayout(), tpl: 'maharani', pal: 0, lang: 'en', invId: 'ganesha', inv: null, ttl: '', sym: 'om', shape: '', accent: '', photo: '', pz: 1, px: 50, py: 50, par: 0, sample: true, data: {} });
   let st = blank();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.data) st = Object.assign(blank(), s); } catch (e) {}
   /* Older saves kept extra details as "Label: value" lines: turn them into real custom fields */
@@ -107,7 +107,8 @@
       <div class="ttl">${esc(s.ttl || L('title', lang))}</div>${rl ? rule(v.c3) : ''}</div>`;
     const photo = s.photo || (sampleMode ? SAMPLE_PHOTO : '');
     const shape = s.shape || t.photo;
-    const ph = (extraCls = '') => photo ? `<div class="ph ${shape} ${extraCls}" style="background-image:url('${photo}')"></div>` : '';
+    const own = !!s.photo, pz = own ? +s.pz || 1 : 1;
+    const ph = (extraCls = '') => photo ? `<div class="ph ${shape} ${extraCls}" data-z="${pz}" data-ar="${own ? +s.par || 0 : 0}" style="background-image:url('${photo}');background-position:${own ? +s.px : 50}% ${own ? +s.py : 50}%"></div>` : '';
     const nmCls = (v.ns || t.nameStyle) === 'script' ? '' : 'serif';
     const name = data.name ? `<div class="nm ${nmCls}">${esc(data.name)}</div>` : '';
 
@@ -128,8 +129,18 @@
     return `<div class="sheet l-${t.layout}" data-lang="${lang}" style="${esc(vars).replace(/&#39;/g, "'")}">${t.deco(v, t.id + (s.pal || 0))}${inner}${credit}</div>`;
   }
 
+  /* Zoom works like "cover" made bigger: the side that fills the frame grows by the zoom factor */
+  function zoomPhotos(sheet) {
+    sheet.querySelectorAll('.ph').forEach(p => {
+      const z = +p.dataset.z || 1, ar = +p.dataset.ar;
+      if (z === 1 || !ar || !p.offsetHeight) { p.style.backgroundSize = ''; return; }
+      p.style.backgroundSize = ar > p.offsetWidth / p.offsetHeight ? `auto ${z * 100}%` : `${z * 100}% auto`;
+    });
+  }
+
   /* Shrink text until every column fits on one page */
   function fit(sheet) {
+    zoomPhotos(sheet);
     const boxes = [...sheet.querySelectorAll('.fit')];
     const ok = () => boxes.every(b => b.scrollHeight <= b.clientHeight + 1);
     let k = 1; sheet.style.setProperty('--k', k);
@@ -158,7 +169,7 @@
   const fanBoxes = [...document.querySelectorAll('#fan .scaler')];
   const tags = ['All', ...new Set(TEMPLATES.map(t => t.tag))];
   $('#tags').innerHTML = tags.map((g, i) => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${i === 0}">${esc(g)}</button>`).join('');
-  $('#gallery').innerHTML = TEMPLATES.map(t => `<div class="tcard" data-t="${t.id}" data-g="${esc(t.tag)}" data-p="0">
+  $('#gallery').innerHTML = TEMPLATES.map((t, i) => `<div class="tcard${i >= 6 ? ' x' : ''}" data-t="${t.id}" data-g="${esc(t.tag)}" data-p="0">
     <button type="button" class="pick" aria-label="Use ${esc(t.name)}"><div class="scaler"></div></button>
     <div class="meta"><div><b>${esc(t.name)}</b><span>${esc(t.tag)} · ${t.pals.length} colours</span></div>
     <div class="dots">${t.pals.map((p, i) => { const c = p.c1 || t.v.c1; return `<button type="button" class="dot" data-p="${i}" aria-label="${esc(p.n)}" title="${esc(p.n)}" aria-pressed="${i === 0}" style="background:${c}"></button>`; }).join('')}</div></div></div>`).join('');
@@ -180,7 +191,10 @@
     const b = e.target.closest('.chip'); if (!b) return;
     document.querySelectorAll('#tags .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
     document.querySelectorAll('#gallery .tcard').forEach(c => c.hidden = b.dataset.g !== 'All' && c.dataset.g !== b.dataset.g);
+    $('#gallery').classList.toggle('short', b.dataset.g === 'All' && !$('#gallery').dataset.all);
   });
+  $('#moreDesigns').textContent = `Show all ${TEMPLATES.length} designs`;
+  $('#moreDesigns').addEventListener('click', () => { $('#gallery').classList.remove('short'); $('#gallery').dataset.all = '1'; track('show_all_designs'); });
   $('#gallery').addEventListener('click', e => {
     const card = e.target.closest('.tcard'); if (!card) return;
     const dot = e.target.closest('.dot');
@@ -188,6 +202,7 @@
     if (!e.target.closest('.pick')) return;
     st.tpl = card.dataset.t; st.pal = +card.dataset.p; st.accent = ''; st.shape = ''; applyFaith(T(st.tpl)); syncControls(); draw(); save();
     track('select_design', { design: st.tpl, colour: T(st.tpl).pals[st.pal].n, from: 'gallery' });
+    if (mk.dataset.view !== 'form') setView('form', false);
     $('#make').scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -205,15 +220,15 @@
       const fields = vis.map((f, fi) => {
         const cf = !!lay.custom[f], big = prose || f === 'address';
         const hint = cf ? '' : (prose ? SAMPLE[f] : help[f] || '');
-        const ctl = big ? `<textarea data-f="${f}" placeholder="${esc(hint)}"></textarea>` : `<input data-f="${f}" placeholder="${esc(hint)}">`;
+        const ctl = big ? `<textarea id="in-${f}" data-f="${f}" placeholder="${esc(hint)}"></textarea>` : `<input id="in-${f}" data-f="${f}" placeholder="${esc(hint)}">`;
         return `<div class="fld ${big ? 'wide' : ''}" data-k="${f}" data-s="${S.id}">
-          <div class="fh"><span class="fl">${esc(fLabel(lay, f, 'en'))}</span><span class="fc">${IB('fup', 'Move up', '↑', fi === 0)}${IB('fdown', 'Move down', '↓', fi === vis.length - 1)}${IB('fren', 'Rename', '✎')}${cf ? IB('fdel', 'Delete field', '✕') : IB('fhide', 'Hide field', '✕')}</span></div>
-          <input class="ren" data-ren="${f}" value="${esc(cf ? lay.custom[f].label : (lay.labels[f] || ''))}" placeholder="${cf ? 'Field name, e.g. Mother tongue' : 'New name (empty = ' + esc(L(f, 'en')) + ')'}" ${renaming === f ? '' : 'hidden'}>
+          <div class="fh"><label class="fl" for="in-${f}">${esc(fLabel(lay, f, 'en'))}</label><span class="fc">${IB('fup', 'Move up', '↑', fi === 0)}${IB('fdown', 'Move down', '↓', fi === vis.length - 1)}${IB('fren', 'Rename', '✎')}${cf ? IB('fdel', 'Delete field', '✕') : IB('fhide', 'Hide field', '✕')}</span></div>
+          <input class="ren" data-ren="${f}" aria-label="New name for this field" value="${esc(cf ? lay.custom[f].label : (lay.labels[f] || ''))}" placeholder="${cf ? 'Field name, e.g. Mother tongue' : 'New name (empty = ' + esc(L(f, 'en')) + ')'}" ${renaming === f ? '' : 'hidden'}>
           ${ctl}</div>`;
       }).join('');
       return `<details class="panel" data-s="${S.id}" ${openSecs.has(S.id) ? 'open' : ''}>
         <summary><span class="st">${esc(sTitle(lay, S.id, 'en'))}</span><span class="sc">${IB('sup', 'Move section up', '↑', si === 0)}${IB('sdown', 'Move section down', '↓', si === lay.secs.length - 1)}${IB('sren', 'Rename section', '✎')}${cs ? IB('sdel', 'Delete section', '✕') : ''}</span></summary>
-        <input class="ren sren" data-ren="${S.id}" value="${esc(cs ? lay.custom[S.id].label : (lay.labels[S.id] || ''))}" placeholder="${cs ? 'Section name, e.g. Property details' : 'New name (empty = ' + esc(L(S.id, 'en')) + ')'}" ${renaming === S.id ? '' : 'hidden'}>
+        <input class="ren sren" data-ren="${S.id}" aria-label="New name for this section" value="${esc(cs ? lay.custom[S.id].label : (lay.labels[S.id] || ''))}" placeholder="${cs ? 'Section name, e.g. Property details' : 'New name (empty = ' + esc(L(S.id, 'en')) + ')'}" ${renaming === S.id ? '' : 'hidden'}>
         <div class="f">${fields || '<p class="hint wide">No fields yet.</p>'}</div>
         ${hid.length ? `<p class="hint">Hidden: ${hid.map(f => `<button type="button" class="chip mini" data-a="fshow" data-k="${f}">${esc(fLabel(lay, f, 'en'))} ↺</button>`).join(' ')}</p>` : ''}
         <button type="button" class="btn alt add" data-a="fadd">+ Add field</button>
@@ -278,6 +293,7 @@
     $('#ttl').placeholder = L('title', st.lang);
     fillValues();
     $('#samp').classList.toggle('on', st.sample);
+    syncPhoto();
   }
 
   let raf;
@@ -305,7 +321,15 @@
     st.data[f] = e.target.value; draw(); save();
   });
   $('#loadSample').addEventListener('click', () => { st.sample = false; st.data = Object.assign({}, SAMPLE); migrate(); buildForm(); syncControls(); draw(); save(); });
-  $('#clearAll').addEventListener('click', () => { st = blank(); st.sample = false; try { localStorage.removeItem(KEY); } catch (e) {} buildForm(); syncControls(); draw(); toast('Cleared'); });
+  /* Clearing is one tap, so it can always be undone for a few seconds */
+  const refresh = () => { buildForm(); syncControls(); draw(); };
+  $('#clearAll').addEventListener('click', () => {
+    const before = JSON.stringify(st);
+    st = blank(); st.sample = false; $('#photo').value = '';
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    refresh();
+    toast('Everything cleared', 'Undo', () => { st = Object.assign(blank(), JSON.parse(before)); refresh(); save(); toast('Restored'); });
+  });
 
   /* Photo: shrink to 700px so it stays light, keep only in this browser */
   $('#photo').addEventListener('change', e => {
@@ -315,16 +339,32 @@
       const k = Math.min(1, 700 / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      st.photo = c.toDataURL('image/jpeg', 0.88); URL.revokeObjectURL(url); draw(); save();
+      st.photo = c.toDataURL('image/jpeg', 0.88); st.par = c.width / c.height; st.pz = 1; st.px = 50; st.py = 50;
+      URL.revokeObjectURL(url); syncPhoto(); draw(); save();
     };
     img.onerror = () => toast('That file could not be read as a photo');
     img.src = url;
   });
-  $('#rmPhoto').addEventListener('click', () => { st.photo = ''; $('#photo').value = ''; draw(); save(); });
+  $('#rmPhoto').addEventListener('click', () => { st.photo = ''; $('#photo').value = ''; syncPhoto(); draw(); save(); });
+  /* Zoom and move the photo inside its frame */
+  function syncPhoto() { $('#phAdj').hidden = !st.photo; $('#pz').value = st.pz || 1; $('#px').value = st.px ?? 50; $('#py').value = st.py ?? 50; }
+  ['pz', 'px', 'py'].forEach(k => $('#' + k).addEventListener('input', e => { st[k] = +e.target.value; draw(); save(); }));
+  /* Photos saved before zoom existed: measure them once */
+  if (st.photo && !st.par) { const im = new Image(); im.onload = () => { st.par = im.width / im.height; draw(); save(); }; im.src = st.photo; }
 
   /* ---------- downloads ---------- */
   const toastEl = $('#toast'); let toastT;
-  function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); }
+  /* A message, optionally with one action button (such as Undo) that stays up a little longer */
+  function toast(m, act, fn) {
+    toastEl.textContent = m;
+    if (act) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = act;
+      b.addEventListener('click', () => { clearTimeout(toastT); toastEl.classList.remove('on', 'act'); fn(); });
+      toastEl.appendChild(b);
+    }
+    toastEl.classList.toggle('act', !!act); toastEl.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on', 'act'), act ? 7000 : 2600);
+  }
   const fileBase = () => {
     const n = String(dataFor(st).name || 'marriage').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'marriage';
     return `${n}-biodata`;
@@ -333,12 +373,57 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
-  async function capture() {
+  /* Draw the sheet onto a canvas. scale 2 suits phone screens; 3 (about 290 dpi on A4) suits print.
+     With withText, also note where each word sits, for the PDF's hidden text layer. */
+  async function capture(scale = 2, withText = false) {
     if (!window.html2canvas) throw new Error('lib');
     const cap = $('#cap'); cap.innerHTML = render(st);
     const sh = cap.firstElementChild; await document.fonts.ready; fit(sh);
-    const canvas = await html2canvas(sh, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, height: 1123, windowWidth: 1200 });
-    cap.innerHTML = ''; return canvas;
+    try {
+      const words = withText ? wordBoxes(sh) : null;
+      const canvas = await html2canvas(sh, { scale, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, height: 1123, windowWidth: 1200 });
+      return { canvas, words };
+    } finally { cap.innerHTML = ''; }
+  }
+
+  /* Every word on the sheet with its box, in sheet pixels (794 x 1123). Only words the PDF's
+     built-in font can spell (English and other Latin text); Telugu, Hindi and Tamil stay picture-only. */
+  const PLAIN = /^[\x21-\x7E\u00A1-\u00FF]+$/;
+  function wordBoxes(sh) {
+    const o = sh.getBoundingClientRect(), out = [], r = document.createRange();
+    const walk = document.createTreeWalker(sh, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      if (n.parentElement.closest('svg, .credit')) continue;
+      const re = /\S+/g;
+      for (let m; (m = re.exec(n.data));) {
+        const t = m[0].replace(/₹/g, 'Rs.').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-');
+        if (!PLAIN.test(t)) continue;
+        r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        const b = r.getBoundingClientRect(); if (!b.width || !b.height) continue;
+        const x = b.left - o.left, y = b.top - o.top, p = out[out.length - 1];
+        /* Words of one line in one text become one run, so copied text keeps its spaces */
+        if (p && p.n === n && Math.abs(p.y - y) < 1) { p.t += ' ' + t; p.w = x + b.width - p.x; continue; }
+        out.push({ t, x, y, w: b.width, h: b.height, n });
+      }
+    }
+    return out;
+  }
+
+  function makePDF({ canvas, words }) {
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    const name = String(dataFor(st).name || '').trim();
+    pdf.setProperties({ title: (name ? name + ' – ' : '') + L('title', st.lang), subject: 'Marriage biodata', creator: 'BiodataSutra (biodata.rupify.co.in)' });
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    /* Invisible text over the picture, so the PDF can be searched and its text (a phone number, say) copied */
+    const k = 210 / 794;
+    pdf.setFont('helvetica', 'normal');
+    (words || []).forEach(w => {
+      const size = w.h * k * 2.83465 * 0.72; /* line box height in mm, to points, to a matching font size */
+      pdf.setFontSize(size);
+      const tw = pdf.getTextWidth(w.t);
+      pdf.text(w.t, w.x * k, (w.y + w.h * 0.78) * k, { renderingMode: 'invisible', charSpace: tw && w.t.length > 1 ? (w.w * k - tw) / (w.t.length - 1) : 0 });
+    });
+    return pdf;
   }
 
   function wordHTML(s, data, blankForm) {
@@ -379,13 +464,13 @@ ${lay.secs.slice(1).map(tbl).join('')}
       }
       b.disabled = true; const label = b.textContent; b.textContent = 'Preparing…';
       try {
-        const canvas = await capture();
         if (kind === 'jpg') {
+          const { canvas } = await capture(2);
           canvas.toBlob(bl => saveBlob(bl, fileBase() + '.jpg'), 'image/jpeg', 0.92);
         } else {
-          const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
-          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
-          pdf.save(fileBase() + '.pdf');
+          /* Print quality first; a phone short on memory falls back to the lighter size */
+          let shot; try { shot = await capture(3, true); } catch (e) { shot = await capture(2, true); }
+          makePDF(shot).save(fileBase() + '.pdf');
         }
         toast('Downloaded');
       } finally { b.disabled = false; b.textContent = label; }
@@ -404,7 +489,7 @@ ${lay.secs.slice(1).map(tbl).join('')}
       if (!shareFile) {
         if (st.sample) toast('Sharing the sample. Type your own details first to replace it.');
         b.disabled = true; b.textContent = 'Preparing…';
-        const canvas = await capture();
+        const { canvas } = await capture(2);
         const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
         shareFile = new File([blob], fileBase() + '.jpg', { type: 'image/jpeg' });
         b.disabled = false; b.innerHTML = label;
@@ -434,6 +519,27 @@ ${lay.secs.slice(1).map(tbl).join('')}
     const s = Object.assign(blank(), { lang: b.dataset.w, tpl: st.tpl, lay: st.lay });
     saveBlob(new Blob(['﻿', wordHTML(s, {}, true)], { type: 'application/msword' }), `marriage-biodata-format-${b.dataset.w}.doc`);
   });
+
+  /* ---------- phones: form or preview ---------- */
+  const mk = $('#make'), mbarBtn = $('#mbarBtn');
+  let inMaker = false;
+  function setView(v, scroll = true) {
+    mk.dataset.view = v;
+    document.querySelectorAll('.mtab').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+    if (v === 'preview') draw(); /* the preview was hidden, so measure and fit it again now it shows */
+    if (scroll && matchMedia('(max-width:900px)').matches) mk.scrollIntoView({ block: 'start' });
+    syncMbar();
+  }
+  function syncMbar() {
+    mbarBtn.textContent = !inMaker ? 'Make my biodata' : mk.dataset.view === 'form' ? 'Preview and download' : 'Edit details';
+  }
+  document.querySelectorAll('.mtab').forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); track('maker_view', { view: b.dataset.view }); }));
+  mbarBtn.addEventListener('click', () => {
+    if (!inMaker) { setView('form'); return; }
+    setView(mk.dataset.view === 'form' ? 'preview' : 'form');
+    track('maker_view', { view: mk.dataset.view, from: 'bar' });
+  });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { inMaker = es[0].isIntersecting; syncMbar(); }, { rootMargin: '-40% 0px -40% 0px' }).observe(mk);
 
   /* ---------- start ---------- */
   buildForm(); syncControls(); draw(); drawShowcase();
